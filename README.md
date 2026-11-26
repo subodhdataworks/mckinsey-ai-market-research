@@ -6,9 +6,10 @@ An end-to-end AI-assisted market research and strategy report prototype built wi
 
 ---
 
-## Live Application & Presentation
+## Live Application, Demo Video & Presentation
 
 - **Live Web App**: https://mckinsey-ai-market-research.onrender.com/ *(hosted on Render — free-tier instances may take ~30 seconds to wake up on the first visit)*
+- **Project Demo Video**: [Watch Demo Video (Google Drive)](https://drive.google.com/file/d/1YhSQFLutsMbTnn3Ynp4ksGoswCVmG2aZ/view?usp=sharing)
 - **Capstone Presentation Deck (PPT)**: [`docs/McKinsey_Final_Visual_Presentation.pptx`](docs/McKinsey_Final_Visual_Presentation.pptx) — 12-slide visual walkthrough covering the problem statement, 7-stage research pipeline, technology stack, live interface screenshots, and next steps.
 
 ---

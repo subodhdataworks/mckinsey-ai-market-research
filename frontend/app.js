@@ -16,8 +16,15 @@ function invalidatePreview() { activeJob=null; clearReport(); document.getElemen
 form.addEventListener('input', invalidatePreview);
 timeframe.addEventListener('change', updateTimeframe);
 form.addEventListener('reset', () => { invalidatePreview(); setTimeout(updateTimeframe, 0); });
+const SAMPLE_EXAMPLES = [
+  {query:'What are the key growth drivers for EV charging stations in India?',market:'Electric vehicles',geography:'India',timeframe:'Last 3 years',competitors:'Tata Power, ChargeZone',depth:'Standard',reportType:'Market entry brief',sourcePreference:'Government and regulators',intendedUse:'Internal review'},
+  {query:'How has UPI adoption impacted digital payments growth in India?',market:'Digital payments',geography:'India',timeframe:'Last 3 years',competitors:'PhonePe, Google Pay',depth:'Standard',reportType:'Trend analysis',sourcePreference:'Government and regulators',intendedUse:'Internal review'},
+  {query:'What are the main market trends in rooftop solar adoption in India?',market:'Renewable energy',geography:'India',timeframe:'Last 3 years',competitors:'Tata Power Solar, Adani Solar',depth:'Standard',reportType:'Market entry brief',sourcePreference:'All trusted public sources',intendedUse:'Internal review'}
+];
+let sampleIndex = 0;
 document.getElementById('sample').addEventListener('click', () => {
-  const example = {query:'What are the market entry opportunities for EV charging stations in India?',market:'Electric vehicles',geography:'India',timeframe:'Last 3 years',competitors:'Tata Power, ChargeZone',depth:'Detailed',reportType:'Market entry brief',sourcePreference:'All trusted public sources',intendedUse:'Internal review'};
+  const example = SAMPLE_EXAMPLES[sampleIndex % SAMPLE_EXAMPLES.length];
+  sampleIndex = (sampleIndex + 1) % SAMPLE_EXAMPLES.length;
   for (const [key,value] of Object.entries(example)) form.elements[key].value = value;
   updateTimeframe(); invalidatePreview();
 });
@@ -68,10 +75,77 @@ planButton.addEventListener('click',async()=>{
 });
 let reportText='';
 function clearReport(){document.getElementById('run-research').hidden=true;document.getElementById('export-report').hidden=true;document.getElementById('export-pptx').hidden=true;document.getElementById('report-output').replaceChildren();document.getElementById('run-status').textContent='';reportText='';}
-document.getElementById('run-research').addEventListener('click',async()=>{const id=activeJob;if(!id)return;const btn=document.getElementById('run-research'),status=document.getElementById('run-status'),out=document.getElementById('report-output');btn.disabled=true;planButton.disabled=true;const locked=[...form.elements,document.getElementById('sample')].filter(e=>!e.disabled);locked.forEach(e=>e.disabled=true);status.textContent='Research running…';const timer=setInterval(async()=>{try{const r=await fetch(`/api/research-jobs/${id}/result`);const j=await r.json();if(activeJob===id&&r.ok&&btn.disabled){updateNetwork(j.status,j);status.textContent=j.quotaWaitingUntil>Date.now()?`API quota cooldown · automatic retry in ${Math.ceil((j.quotaWaitingUntil-Date.now())/60_000)} min · keep server running`:stageLabel(j.status);}}catch{}},1500);try{const r=await fetch(`/api/research-jobs/${id}/run`,{method:'POST'});const j=await r.json();if(activeJob!==id)return;if(!r.ok||j.status==='failed'){updateNetwork('failed',j);throw Error(j.error||'Research failed');}updateNetwork(j.status,j);out.replaceChildren();const add=(tag,t)=>{const e=document.createElement(tag);e.textContent=t;out.append(e);};reportText='';const line=(tag,t)=>{add(tag,t);reportText+=t+'\n\n';};const cover=document.createElement('section');cover.className='report-cover';const kicker=document.createElement('p');kicker.textContent='MARKET RESEARCH  /  STRATEGY BRIEF';const heading=document.createElement('h2');heading.textContent=j.report.title;const meta=document.createElement('p');meta.textContent=[j.request.market,j.request.geography,j.request.timeframe].join(' | ');cover.append(kicker,heading,meta);out.append(cover);reportText=j.report.title+'\n\n';renderCharts(j,out);line('p','Draft — human review required.');for(const s of j.report.sections){line('h3',s.heading);line('p',s.text+' ['+s.evidenceIds.join(', ')+']');}line('h3','Evidence appendix');for(const e of j.aggregated)line('p',`${e.id}: ${e.claim}\nQuote: ${e.quote}\nSource: ${e.url}\n${e.notes}`);line('h3','Limitations');for(const x of j.report.limitations)line('p',x);line('p',`Sources: ${j.sources.length}; matched evidence: ${j.aggregated.length}; failed searches: ${j.searchFailures.length}; failed extractions: ${j.extractionFailures.length}; duration: ${j.durationMs} ms`);for(const l of j.logs)line('p',`${l.stage}: ${l.status} (${l.ms} ms)`);status.textContent='Research draft ready for review.';document.getElementById('export-report').hidden=false;document.getElementById('export-pptx').hidden=false;}catch(e){if(activeJob===id){if(document.getElementById('network').dataset.stage!=='failed')updateNetwork('failed');status.textContent=e.message;}}finally{clearInterval(timer);btn.disabled=false;planButton.disabled=false;locked.forEach(e=>e.disabled=false);updateTimeframe();}});
+document.getElementById('run-research').addEventListener('click',async()=>{const id=activeJob;if(!id)return;const btn=document.getElementById('run-research'),status=document.getElementById('run-status'),out=document.getElementById('report-output');btn.disabled=true;planButton.disabled=true;const locked=[...form.elements,document.getElementById('sample')].filter(e=>!e.disabled);locked.forEach(e=>e.disabled=true);status.textContent='Research running…';const timer=setInterval(async()=>{try{const r=await fetch(`/api/research-jobs/${id}/result`);const j=await r.json();if(activeJob===id&&r.ok&&btn.disabled){updateNetwork(j.status,j);status.textContent=j.quotaWaitingUntil>Date.now()?`API quota cooldown · automatic retry in ${Math.ceil((j.quotaWaitingUntil-Date.now())/60_000)} min · keep server running`:stageLabel(j.status);}}catch{}},1500);try{const r=await fetch(`/api/research-jobs/${id}/run`,{method:'POST'});const j=await r.json();if(activeJob!==id)return;if(!r.ok||j.status==='failed'){updateNetwork('failed',j);throw Error(j.error||'Research failed');}updateNetwork(j.status,j);renderReportOutput(j,out);status.textContent='Research draft ready for review.';document.getElementById('export-report').hidden=false;document.getElementById('export-pptx').hidden=false;}catch(e){if(activeJob===id){if(document.getElementById('network').dataset.stage!=='failed')updateNetwork('failed');status.textContent=e.message;}}finally{clearInterval(timer);btn.disabled=false;planButton.disabled=false;locked.forEach(e=>e.disabled=false);updateTimeframe();}});
 document.getElementById('export-report').addEventListener('click',()=>window.print());
 document.getElementById('export-pptx').addEventListener('click',async()=>{const b=document.getElementById('export-pptx');b.disabled=true;try{const r=await fetch(`/api/research-jobs/${encodeURIComponent(activeJob)}/pptx`);if(!r.ok)throw Error((await r.json()).error);const u=URL.createObjectURL(await r.blob());const a=document.createElement('a');a.href=u;a.download='research-brief.pptx';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}catch(e){document.getElementById('run-status').textContent=e.message;}finally{b.disabled=false;}});
-function renderCharts(j,out){const wrap=document.createElement('div');wrap.className='report-charts';function chart(title,rows,unit){const section=document.createElement('section');section.className='report-chart';const h=document.createElement('h3');h.textContent=title;section.append(h);const max=Math.max(1,...rows.map(r=>r[1]));for(const [label,value] of rows){const row=document.createElement('div');row.className='chart-row';const t=document.createElement('span');t.textContent=label+' — '+value+' '+unit;const bar=document.createElement('div');bar.className='chart-track';const fill=document.createElement('div');fill.style.width=(100*value/max)+'%';bar.append(fill);row.append(t,bar);section.append(row);}wrap.append(section);}chart('Research quality indicators',[['Sources',j.sources.length],['Matched evidence',j.aggregated.length],['Failed searches',j.searchFailures.length],['Failed extractions',j.extractionFailures.length]],'');chart('Workflow duration',j.logs.map(l=>[l.stage,Math.round(l.ms/100)/10]),'s');chart('Evidence references by section',j.report.sections.map(s=>[s.heading,new Set(s.evidenceIds).size]),'');out.append(wrap);}
+function formatDuration(ms){if(typeof ms!=='number'||!Number.isFinite(ms))return '0 ms';return ms<1000?`${ms.toFixed(ms<10?2:0)} ms`:`${(ms/1000).toFixed(2)} s`;}
+function renderReportOutput(j,out){
+  out.replaceChildren();
+  const cover=document.createElement('section');cover.className='report-cover';
+  const kicker=document.createElement('p');kicker.textContent='MARKET RESEARCH  /  STRATEGY BRIEF';
+  const heading=document.createElement('h2');heading.textContent=j.report.title;
+  const meta=document.createElement('p');meta.textContent=[j.request.market,j.request.geography,j.request.timeframe,`Depth: ${j.request.depth}`].join(' | ');
+  cover.append(kicker,heading,meta);out.append(cover);
+  reportText=j.report.title+'\n\n';
+  renderCharts(j,out);
+  const disclaimer=document.createElement('p');disclaimer.className='muted';disclaimer.textContent='Draft — human review required. Country-specific and global figures are separated where reported.';out.append(disclaimer);
+  for(const s of j.report.sections){
+    const sec=document.createElement('section');sec.className='report-section';
+    const h=document.createElement('h3');h.textContent=s.heading;
+    const p=document.createElement('p');p.textContent=s.text+' ['+s.evidenceIds.join(', ')+']';
+    sec.append(h,p);out.append(sec);
+    reportText+=s.heading+'\n'+p.textContent+'\n\n';
+  }
+  const appSec=document.createElement('section');appSec.className='report-section';
+  const appH=document.createElement('h3');appH.textContent='Evidence appendix';appSec.append(appH);
+  for(const e of j.aggregated){
+    const item=document.createElement('div');item.className='evidence-item';
+    const claim=document.createElement('p');claim.textContent=`${e.id}: ${e.claim}`;
+    const quote=document.createElement('p');quote.textContent=`Quote: "${e.quote}"`;
+    const metaLine=document.createElement('p');metaLine.className='evidence-meta';
+    const tags=[e.sourceTier?`Source tier: ${e.sourceTier}`:'',e.geoScope&&e.geoScope!=='unspecified'?`Scope: ${e.geoScope}`:'',e.timeframeStatus?`Timeframe: ${e.timeframeStatus}`:'',e.originalSource?`Original source: ${e.originalSource}`:''].filter(Boolean).join(' · ');
+    metaLine.textContent=`URL: ${e.url}${tags?' | '+tags:''}\n${e.notes}`;
+    item.append(claim,quote,metaLine);appSec.append(item);
+    reportText+=`${e.id}: ${e.claim}\nQuote: ${e.quote}\nSource: ${e.url}\n${e.notes}\n\n`;
+  }
+  out.append(appSec);
+  const limSec=document.createElement('section');limSec.className='report-section';
+  const limH=document.createElement('h3');limH.textContent='Limitations & execution summary';limSec.append(limH);
+  for(const x of j.report.limitations){const p=document.createElement('p');p.textContent='• '+x;limSec.append(p);reportText+=x+'\n';}
+  const summaryP=document.createElement('p');summaryP.className='evidence-meta';
+  const stageStr=j.logs.map(l=>`${l.stage}: ${l.status} (${formatDuration(l.ms)}${typeof l.count==='number'?', '+l.count+' items':''})`).join(' | ');
+  summaryP.textContent=`Sources: ${j.sources.length}; matched evidence: ${j.aggregated.length}; social filtered: ${j.filteredSocialCount||0}; failed searches: ${j.searchFailures.length}; failed extractions: ${j.extractionFailures.length}; total duration: ${formatDuration(j.durationMs)}\nStages: ${stageStr}`;
+  limSec.append(summaryP);out.append(limSec);
+}
+function renderCharts(j,out){
+  const wrap=document.createElement('div');wrap.className='report-charts';
+  function chart(title,rows,formatVal,note=''){
+    const section=document.createElement('section');section.className='report-chart';
+    const h=document.createElement('h3');h.textContent=title;section.append(h);
+    const max=Math.max(0.001,...rows.map(r=>Math.abs(r[1])));
+    for(const [label,value] of rows){
+      const row=document.createElement('div');row.className='chart-row';
+      const t=document.createElement('span');t.textContent=label+' — '+formatVal(value);
+      const bar=document.createElement('div');bar.className='chart-track';
+      const fill=document.createElement('div');fill.style.width=Math.max(value>0?4:0,Math.min(100,100*Math.abs(value)/max))+'%';
+      bar.append(fill);row.append(t,bar);section.append(row);
+    }
+    if(note){const n=document.createElement('p');n.className='chart-note';n.textContent=note;section.append(n);}
+    wrap.append(section);
+  }
+  const verifiedMetrics=(j.aggregated||[]).filter(e=>e.metric&&typeof e.metric.value==='number'&&Number.isFinite(e.metric.value));
+  if(verifiedMetrics.length){
+    const byUnit=new Map();
+    for(const e of verifiedMetrics){const u=e.metric.unit||'value';if(!byUnit.has(u))byUnit.set(u,[]);byUnit.get(u).push(e);}
+    const [topUnit,items]=[...byUnit.entries()].sort((a,b)=>b[1].length-a[1].length)[0];
+    chart(`Verified market data (${topUnit})`,items.slice(0,6).map(e=>[[e.metric.label,e.metric.year?`(${e.metric.year})`:'',e.geoScope&&e.geoScope!=='unspecified'?`[${e.geoScope}]`:'',`[${e.id}]`].filter(Boolean).join(' '),e.metric.value]),v=>`${v} ${topUnit}`,'Plotted strictly from quote-verified evidence records.');
+  }
+  const officialCount=(j.sources||[]).filter(s=>s.sourceTier==='official'||s.sourceTier==='trusted_research').length;
+  chart('Research quality indicators',[['Trusted/official sources',officialCount],['Total sources',j.sources.length],['Matched evidence',j.aggregated.length],['Failed searches',j.searchFailures.length]],v=>String(v));
+  chart('Workflow execution timing',j.logs.map(l=>[l.stage+(typeof l.count==='number'?` (${l.count})`:''),l.ms]),v=>formatDuration(v),'Exact stage execution times recorded by the backend.');
+  chart('Evidence references by section',j.report.sections.map(s=>[s.heading,new Set(s.evidenceIds).size]),v=>`${v} refs`);
+  out.append(wrap);
+}
 
 
 const stages=['intake','planning','browsing','extraction','validation','aggregation','report_generation'];

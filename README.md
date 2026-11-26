@@ -6,6 +6,12 @@ An end-to-end AI-assisted market research and strategy report prototype built wi
 
 ---
 
+## Project Presentation (PPT)
+
+- **Capstone Presentation Deck**: [`docs/McKinsey_Final_Visual_Presentation.pptx`](docs/McKinsey_Final_Visual_Presentation.pptx) — 12-slide visual walkthrough covering the problem statement, 7-stage research pipeline, technology stack, live interface screenshots, and next steps.
+
+---
+
 ## Project Overview
 
 The **McKinsey AI Market Research & Strategy Engine** streamlines structured market research from initial scope intake to executive-ready deliverables. Users define a research topic, geography, audience, and depth, generate an AI-backed research plan, execute bounded web searches and evidence extraction, validate citations against retrieved sources, and export the final findings as a formatted text report, printable PDF, or editable PowerPoint deck (`.pptx`).

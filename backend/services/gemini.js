@@ -3,7 +3,7 @@ class GeminiError extends Error {
 }
 async function generateJSON(prompt,{env=process.env, fetchImpl=globalThis.fetch}={}) {
   const key = env.GEMINI_API_KEY?.trim();
-  const model = env.GEMINI_MODEL?.trim() || 'gemini-2.5-flash';
+  const model = env.GEMINI_MODEL?.trim() || 'gemini-3.5-flash-lite';
   if (!key) throw new GeminiError(503,'Set GEMINI_API_KEY in .env and restart the server.');
   if (!/^[a-zA-Z0-9._-]+$/.test(model)) throw new GeminiError(503,'Invalid GEMINI_MODEL configuration.');
   let response;
@@ -31,6 +31,6 @@ async function generateJSON(prompt,{env=process.env, fetchImpl=globalThis.fetch}
 async function checkConnection(options={}) {
  const output=await generateJSON('Return a JSON object with exactly one field: status, with value ok. This is a connectivity test.',options);
  if(output?.status!=='ok') throw new GeminiError(502,'Gemini returned an invalid or blocked response.');
- return {status:'connected',model:(options.env||process.env).GEMINI_MODEL?.trim()||'gemini-2.5-flash',response:{status:'ok'}};
+ return {status:'connected',model:(options.env||process.env).GEMINI_MODEL?.trim()||'gemini-3.5-flash-lite',response:{status:'ok'}};
 }
 module.exports={checkConnection,generateJSON,GeminiError};

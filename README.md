@@ -48,7 +48,7 @@ The **McKinsey AI Market Research & Strategy Engine** streamlines structured mar
 - **Backend**: Zero-framework Node.js HTTP server (`backend/server.js`) with modular API routes, services, and local JSON job storage (`data/jobs/`)
 - **Frontend**: Vanilla HTML5, CSS3, and JavaScript (`frontend/`)
 - **AI & Search Providers**:
-  - Google Gemini API (`GEMINI_API_KEY`, configurable `GEMINI_MODEL`, default `gemini-2.5-flash`)
+  - Google Gemini API (`GEMINI_API_KEY`, configurable `GEMINI_MODEL`, default `gemini-3.5-flash-lite`)
   - Firecrawl API (`FIRECRAWL_API_KEY`) and/or Tavily API (`TAVILY_API_KEY`)
 - **Presentation Export**: `pptxgenjs` (`4.0.0`)
 - **Testing**: Built-in Node.js test runner (`node --test`) with mocked provider tests
@@ -120,7 +120,7 @@ cp .env.example .env
 
 Edit `.env` with your own values:
 - `GEMINI_API_KEY` — Your Google Gemini API key
-- `GEMINI_MODEL` — Optional model override (defaults to `gemini-2.5-flash`)
+- `GEMINI_MODEL` — Optional model override (defaults to `gemini-3.5-flash-lite`)
 - `FIRECRAWL_API_KEY` — Firecrawl API key for web search
 - `TAVILY_API_KEY` — Tavily API key for web search
 - `PORT` — Optional HTTP server port (defaults to `3000`)

@@ -6,9 +6,10 @@ An end-to-end AI-assisted market research and strategy report prototype built wi
 
 ---
 
-## Project Presentation (PPT)
+## Live Application & Presentation
 
-- **Capstone Presentation Deck**: [`docs/McKinsey_Final_Visual_Presentation.pptx`](docs/McKinsey_Final_Visual_Presentation.pptx) — 12-slide visual walkthrough covering the problem statement, 7-stage research pipeline, technology stack, live interface screenshots, and next steps.
+- **Live Web App**: https://mckinsey-ai-market-research.onrender.com/ *(hosted on Render — free-tier instances may take ~30 seconds to wake up on the first visit)*
+- **Capstone Presentation Deck (PPT)**: [`docs/McKinsey_Final_Visual_Presentation.pptx`](docs/McKinsey_Final_Visual_Presentation.pptx) — 12-slide visual walkthrough covering the problem statement, 7-stage research pipeline, technology stack, live interface screenshots, and next steps.
 
 ---
 
@@ -128,11 +129,14 @@ Edit `.env` with your own values:
 
 > **Security Note:** Never commit `.env` or any real API keys to version control. `.env` is excluded via `.gitignore`.
 
-### 4. Start the application
+### 4. Start the application locally (optional)
+To use the deployed online version directly, open **https://mckinsey-ai-market-research.onrender.com/**.
+
+To run locally on your machine:
 ```bash
 npm start
 ```
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+Then open `http://localhost:3000` in your browser.
 
 ### 5. Run automated tests
 ```bash

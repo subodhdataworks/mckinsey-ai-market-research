@@ -1,0 +1,50 @@
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+credentials*.json
+*service-account*.json
+secrets/
+
+# Dependencies
+node_modules/
+
+# Python virtual environments & caches (if used)
+.venv/
+venv/
+env/
+ENV/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Build outputs, logs & caches
+dist/
+build/
+coverage/
+.cache/
+.parcel-cache/
+.next/
+.vite/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Local runtime job data
+/data/jobs/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo

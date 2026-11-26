@@ -1,0 +1,16 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {checkConnection}=require('../backend/services/gemini');
+const {handle}=require('../backend/api/gemini');
+const env={GEMINI_API_KEY:'fake-test-key',GEMINI_MODEL:'gemini-test'};
+const run=fetchImpl=>checkConnection({env,fetchImpl});
+const reply=(status,body)=>new Response(JSON.stringify(body),{status});
+test('Gemini request and structured response',async()=>{const result=await run(async(url,opts)=>{assert.match(url,/models\/gemini-test:generateContent$/);assert.equal(opts.headers['x-goog-api-key'],env.GEMINI_API_KEY);assert.equal(opts.method,'POST');assert.equal(JSON.parse(opts.body).generationConfig.responseMimeType,'application/json');return reply(200,{candidates:[{content:{parts:[{text:'{"status":"ok"}'}]}}]});});assert.deepEqual(result,{status:'connected',model:'gemini-test',response:{status:'ok'}});});
+test('missing key',async()=>assert.rejects(checkConnection({env:{},fetchImpl:()=>assert.fail()}),{status:503}));
+test('invalid model',async()=>assert.rejects(checkConnection({env:{...env,GEMINI_MODEL:'../bad'}}),{status:503}));
+for(const [upstream,expected] of [[400,502],[403,502],[404,502],[429,429],[500,502]]) test('upstream '+upstream,async()=>assert.rejects(run(async()=>reply(upstream,{error:'secret'})),{status:expected}));
+test('network failure',async()=>assert.rejects(run(async()=>{throw Error('network');}),{status:502}));
+test('timeout',async()=>assert.rejects(run(async()=>{throw new DOMException('timeout','TimeoutError');}),{status:504}));
+test('blocked response',async()=>assert.rejects(run(async()=>reply(200,{})),{status:502}));
+test('invalid JSON output',async()=>assert.rejects(run(async()=>reply(200,{candidates:[{content:{parts:[{text:'bad'}]}}]})),{status:502}));
+test('diagnostic API method, access and success',async()=>{const old=process.env.ENABLE_GEMINI_TEST;process.env.ENABLE_GEMINI_TEST='true';try{const invoke=async(method,ip,origin)=>{let status,body;await handle({method,socket:{remoteAddress:ip},headers:{host:'localhost',origin},resume(){}},{writeHead(s){status=s;},end(b){body=JSON.parse(b);}},async()=>({status:'connected'}));return {status,body};};assert.equal((await invoke('GET','127.0.0.1')).status,405);assert.equal((await invoke('POST','8.8.8.8')).status,403);assert.equal((await invoke('POST','127.0.0.1','https://evil.example')).status,403);assert.deepEqual(await invoke('POST','127.0.0.1'),{status:200,body:{status:'connected'}});}finally{if(old===undefined)delete process.env.ENABLE_GEMINI_TEST;else process.env.ENABLE_GEMINI_TEST=old;}});

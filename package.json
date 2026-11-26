@@ -1,0 +1,15 @@
+{
+  "name": "mckinsey-ai-research-engine",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node backend/server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "pptxgenjs": "4.0.0"
+  }
+}

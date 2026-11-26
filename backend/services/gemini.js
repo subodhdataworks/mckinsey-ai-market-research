@@ -7,13 +7,21 @@ async function generateJSON(prompt,{env=process.env, fetchImpl=globalThis.fetch}
   if (!key) throw new GeminiError(503,'Set GEMINI_API_KEY in .env and restart the server.');
   if (!/^[a-zA-Z0-9._-]+$/.test(model)) throw new GeminiError(503,'Invalid GEMINI_MODEL configuration.');
   let response;
-  const request = () => fetchImpl(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+  const makeRequest = (m) => () => fetchImpl(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
       method:'POST', headers:{'Content-Type':'application/json','x-goog-api-key':key},
       body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}}),
       signal:AbortSignal.timeout(30000)
     });
+  const callModel = (m) => fetchImpl===globalThis.fetch ? require('./quota').schedule(makeRequest(m)) : makeRequest(m)();
   try {
-    response = await (fetchImpl===globalThis.fetch ? require('./quota').schedule(request) : request());
+    response = await callModel(model);
+    if (fetchImpl===globalThis.fetch && (response.status===503 || response.status===404)) {
+      for (const fallback of ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-3-flash-preview']) {
+        if (fallback === model) continue;
+        response = await callModel(fallback);
+        if (response.ok) break;
+      }
+    }
   } catch (e) { throw new GeminiError(e.name==='TimeoutError'||e.name==='AbortError'?504:502,'Gemini request timed out or could not connect.'); }
   if (!response.ok) {
     if ([401,403,400].includes(response.status)) throw new GeminiError(502,'Gemini rejected the request. Check API key, permissions and model.');

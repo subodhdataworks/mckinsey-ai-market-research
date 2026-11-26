@@ -31,7 +31,7 @@ test('blocks Instagram and social media and prioritizes official sources', async
 
 test('validates timeframe, claim-quote consistency, social blocking, and metric grounding', () => {
   const sources = [
-    { id: 'S1', url: 'https://rbi.org.in/upi-2025', sourceTier: 'official', text: 'In 2025, India UPI transactions grew by 42% year-on-year according to RBI.' },
+    { id: 'S1', url: 'https://rbi.org.in/upi-2025', sourceTier: 'official', text: 'In 2025, India UPI transactions grew by 42% year-on-year according to RBI. Digital payment volume rose 18% in Q4.' },
     { id: 'S2', url: 'https://www.instagram.com/p/bad', sourceTier: 'general', text: 'In 2025, salaries grew by 500% overnight in this post.' }
   ];
   const evidence = [
@@ -44,8 +44,8 @@ test('validates timeframe, claim-quote consistency, social blocking, and metric 
     },
     {
       id: 'E2', sourceId: 'S1',
-      claim: 'India UPI transactions grew by 99% in 2025.',
-      quote: 'In 2025, India UPI transactions grew by 42% year-on-year according to RBI.',
+      claim: 'Digital payment volume rose 99% in Q4.',
+      quote: 'Digital payment volume rose 18% in Q4.',
       date: '2025'
     },
     {

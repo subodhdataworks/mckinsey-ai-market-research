@@ -23,7 +23,7 @@ async function extract(sources, request, generate = generateJSON) {
           sourceId: s.id,
           url: s.url,
           sourceTier: s.sourceTier || 'general',
-          text: s.text.slice(0, request.depth === 'Standard' ? 6000 : 8000)
+          text: s.text.slice(0, request.depth === 'Standard' ? 3500 : 5000)
         })));
 
       const r = await generate(prompt);

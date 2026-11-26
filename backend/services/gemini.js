@@ -10,7 +10,7 @@ async function generateJSON(prompt,{env=process.env, fetchImpl=globalThis.fetch}
   const makeRequest = (m) => () => fetchImpl(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
       method:'POST', headers:{'Content-Type':'application/json','x-goog-api-key':key},
       body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}}),
-      signal:AbortSignal.timeout(30000)
+      signal:AbortSignal.timeout(60000)
     });
   const callModel = (m) => fetchImpl===globalThis.fetch ? require('./quota').schedule(makeRequest(m)) : makeRequest(m)();
   try {
